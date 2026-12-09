@@ -1,0 +1,549 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Where Is My Time?</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=DM+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: phone-first dashboard. Header with date, KPI trio, donut + legend, hour-by-hour workflow strip, activity log form, AI analysis. Soft peach ground with pastel category colours, as in the reference. */
+:root {
+  --bg: #fbf2ec;
+  --glow-a: #ffd9cc;
+  --glow-b: #d9e4ff;
+  --surface: #ffffff;
+  --surface-2: #f6ebe4;
+  --fg: #231b2e;
+  --muted: #6c6277;
+  --line: #eadbd2;
+  --accent: #5a4de0;
+  --accent-fg: #ffffff;
+  --blue-text: #3b63d9;
+  --c-focus: #8b6cf0;
+  --c-research: #4f9be8;
+  --c-comm: #5a55c9;
+  --c-meet: #2fb9b0;
+  --c-dist: #f0714f;
+  --good-bg: #e3f5ea;
+  --good-fg: #1d6b3d;
+  --font-body: "Plus Jakarta Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-mono: "DM Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #14111b;
+    --glow-a: #3a2230;
+    --glow-b: #1d2542;
+    --surface: #1d1927;
+    --surface-2: #272233;
+    --fg: #f3eef8;
+    --muted: #aaa1b8;
+    --line: #342d42;
+    --accent: #9a8cff;
+    --accent-fg: #14111b;
+    --blue-text: #8fb0ff;
+    --c-focus: #a58bff;
+    --c-research: #6db3f5;
+    --c-comm: #8480f0;
+    --c-meet: #46d3c9;
+    --c-dist: #ff8a68;
+    --good-bg: #1c3326;
+    --good-fg: #8fe0ab;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #14111b;
+  --glow-a: #3a2230;
+  --glow-b: #1d2542;
+  --surface: #1d1927;
+  --surface-2: #272233;
+  --fg: #f3eef8;
+  --muted: #aaa1b8;
+  --line: #342d42;
+  --accent: #9a8cff;
+  --accent-fg: #14111b;
+  --blue-text: #8fb0ff;
+  --c-focus: #a58bff;
+  --c-research: #6db3f5;
+  --c-comm: #8480f0;
+  --c-meet: #46d3c9;
+  --c-dist: #ff8a68;
+  --good-bg: #1c3326;
+  --good-fg: #8fe0ab;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body {
+  background-color: var(--bg);
+  background-image: radial-gradient(60% 40% at 90% 0%, var(--glow-a), transparent 70%), radial-gradient(50% 35% at 0% 25%, var(--glow-b), transparent 70%);
+  background-repeat: no-repeat;
+  color: var(--fg);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.5;
+  padding-block: 22px 56px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.app { max-width: 680px; margin-inline: auto; display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+
+.top h1 { margin: 0; font-size: 28px; line-height: 1.15; font-weight: 800; letter-spacing: -0.02em; text-wrap: balance; }
+.top p { margin: 4px 0 0; color: var(--muted); font-size: 15px; }
+.banner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; background: var(--surface-2); border-radius: 16px; padding: 10px 14px; font-size: 14px; }
+.banner[hidden] { display: none; }
+
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 22px; padding: 18px; min-width: 0; }
+.card h2 { margin: 0 0 12px; font-size: 13px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+
+.kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.kpi { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 12px 14px; min-width: 0; }
+.kpi span { display: block; font-size: 12px; color: var(--muted); line-height: 1.3; }
+.kpi strong { display: block; font-family: var(--font-mono); font-weight: 500; font-size: 22px; line-height: 1.3; margin-top: 4px; font-variant-numeric: tabular-nums; }
+.kpi.hi strong { color: var(--blue-text); }
+
+.split { display: grid; grid-template-columns: 1fr; gap: 16px; align-items: center; }
+@media (min-width: 520px) { .split { grid-template-columns: 200px 1fr; } }
+.donut { width: 100%; max-width: 220px; margin-inline: auto; display: block; }
+.donut text { font-family: var(--font-mono); fill: var(--fg); }
+.legend { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.legend li { display: grid; grid-template-columns: 12px 1fr auto auto; gap: 10px; align-items: center; font-size: 14px; min-width: 0; }
+.dot { width: 12px; height: 12px; border-radius: 4px; }
+.legend .pct { color: var(--muted); font-size: 13px; min-width: 38px; text-align: right; }
+.legend .t { font-size: 13px; }
+
+.flow { display: flex; flex-direction: column; gap: 6px; }
+.flow-row { display: grid; grid-template-columns: 88px minmax(0, 1fr); gap: 10px; align-items: center; }
+.flow-row > span { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.track { position: relative; height: 18px; border-radius: 6px; background: var(--surface-2); }
+.seg { position: absolute; top: 0; bottom: 0; border-radius: 5px; }
+.axis { display: grid; grid-template-columns: 88px minmax(0, 1fr); gap: 10px; }
+.axis div { position: relative; height: 16px; }
+.axis span { position: absolute; transform: translateX(-50%); font-family: var(--font-mono); font-size: 11px; color: var(--muted); }
+
+form .row { display: flex; flex-direction: column; gap: 6px; }
+form { display: flex; flex-direction: column; gap: 14px; }
+label, .lbl { font-size: 13px; font-weight: 600; }
+.field { width: 100%; font: inherit; font-size: 16px; color: var(--fg); background: var(--bg); border: 1.5px solid var(--line); border-radius: 12px; padding: 10px 12px; }
+.field:focus-visible { outline: 3px solid var(--accent); outline-offset: 1px; }
+.cats { display: flex; flex-wrap: wrap; gap: 8px; }
+.cat { position: relative; }
+.cat input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.cat span { display: flex; align-items: center; gap: 8px; font-size: 14px; border: 1.5px solid var(--line); background: var(--bg); border-radius: 999px; padding: 6px 12px; }
+.cat input:checked + span { border-color: var(--fg); background: var(--surface-2); font-weight: 600; }
+.cat input:focus-visible + span { outline: 3px solid var(--accent); outline-offset: 2px; }
+.triple { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+@media (max-width: 420px) { .triple { grid-template-columns: 1fr 1fr; } .triple .row:first-child { grid-column: 1 / -1; } }
+.quick { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { font: inherit; font-size: 12px; font-family: var(--font-mono); color: var(--fg); background: var(--surface-2); border: 0; border-radius: 999px; padding: 4px 10px; cursor: pointer; }
+.btn { font: inherit; font-weight: 700; font-size: 16px; background: var(--accent); color: var(--accent-fg); border: 0; border-radius: 14px; padding: 12px 16px; cursor: pointer; }
+.btn.ghost { background: transparent; color: var(--fg); border: 1.5px solid var(--line); font-weight: 600; font-size: 14px; padding: 8px 12px; border-radius: 12px; }
+.btn[disabled] { opacity: .65; cursor: progress; }
+.btn:focus-visible, .chip:focus-visible, .del:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+.log { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.log li { display: grid; grid-template-columns: 12px minmax(0, 1fr) auto auto; gap: 10px; align-items: center; padding: 10px 0; border-top: 1px solid var(--line); }
+.log li:first-child { border-top: 0; }
+.log .name { font-size: 15px; font-weight: 600; overflow-wrap: anywhere; }
+.log .sub { display: block; font-size: 12px; color: var(--muted); font-family: var(--font-mono); }
+.log .over { font-size: 12px; font-weight: 700; color: var(--c-dist); white-space: nowrap; }
+.del { width: 32px; height: 32px; border-radius: 10px; border: 0; background: transparent; color: var(--muted); font-size: 20px; line-height: 1; cursor: pointer; }
+.del:hover { background: var(--surface-2); color: var(--fg); }
+.empty { color: var(--muted); font-size: 14px; margin: 0; }
+
+.head-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+.head-row h2 { margin: 0; }
+.src { font-family: var(--font-mono); font-size: 11px; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 2px 10px; }
+.insight { display: flex; flex-direction: column; gap: 10px; }
+.insight p { margin: 0; font-size: 15px; }
+.found { background: var(--surface-2); border-radius: 14px; padding: 12px 14px; }
+.found b { display: block; font-size: 15px; }
+.found span { font-size: 14px; color: var(--muted); }
+.tip { background: var(--good-bg); color: var(--good-fg); border-radius: 14px; padding: 10px 14px; font-size: 14px; }
+.pulse { animation: pulse 1.2s ease-in-out infinite; color: var(--muted); }
+@keyframes pulse { 50% { opacity: .45; } }
+@media (prefers-reduced-motion: reduce) { .pulse { animation: none; } }
+</style>
+
+<div class="app" lang="fr">
+  <header class="top">
+    <h1>Where Is My Time ?</h1>
+    <p id="date">Aujourd'hui</p>
+  </header>
+
+  <div class="banner" id="banner">
+    <span><b>Journée d'exemple.</b> Ajoutez votre première activité pour commencer la vôtre.</span>
+  </div>
+
+  <section class="kpis" aria-label="Résumé de la journée">
+    <div class="kpi"><span>Temps suivi</span><strong id="k-total">0 min</strong></div>
+    <div class="kpi hi"><span>Plus longue concentration</span><strong id="k-focus">0 min</strong></div>
+    <div class="kpi"><span>Distraction</span><strong id="k-dist">0 %</strong></div>
+  </section>
+
+  <section class="card">
+    <h2>Répartition du temps</h2>
+    <div class="split">
+      <svg class="donut" id="donut" viewBox="0 0 160 160" role="img" aria-label="Répartition du temps par catégorie"></svg>
+      <ul class="legend" id="legend"></ul>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Flux de la journée</h2>
+    <div class="flow" id="flow"></div>
+  </section>
+
+  <section class="card">
+    <h2>Ajouter une activité</h2>
+    <form id="form" autocomplete="off">
+      <div class="row">
+        <label for="act-name">Qu'avez-vous fait ?</label>
+        <input id="act-name" class="field" type="text" maxlength="60" placeholder="Ex. : rédaction du rapport" required>
+      </div>
+      <div class="row">
+        <div class="lbl" id="cat-lbl">Catégorie</div>
+        <div class="cats" id="cats" role="radiogroup" aria-labelledby="cat-lbl"></div>
+      </div>
+      <div class="triple">
+        <div class="row"><label for="act-start">Début</label><input id="act-start" class="field mono" type="time" required></div>
+        <div class="row"><label for="act-dur">Durée (min)</label><input id="act-dur" class="field mono" type="number" min="5" max="600" step="5" value="30" required></div>
+        <div class="row"><label for="act-plan">Prévu (min)</label><input id="act-plan" class="field mono" type="number" min="5" max="600" step="5" placeholder="facultatif"></div>
+      </div>
+      <div class="quick" id="quick" role="group" aria-label="Durées rapides"></div>
+      <button class="btn" type="submit">Ajouter à ma journée</button>
+    </form>
+  </section>
+
+  <section class="card">
+    <div class="head-row"><h2>Journal du jour</h2><button class="btn ghost" id="reset" type="button">Vider la journée</button></div>
+    <ul class="log" id="log"></ul>
+  </section>
+
+  <section class="card">
+    <div class="head-row"><h2>Analyse de ma journée</h2><span class="src" id="src" hidden></span></div>
+    <div class="insight" id="insight"><p class="empty">Découvrez où le temps part vraiment, et quelles activités ont pris plus de temps que prévu.</p></div>
+    <button class="btn" id="analyze" type="button" style="margin-top:14px">Analyser ma journée</button>
+  </section>
+</div>
+
+<script>
+(function () {
+  var CATS = [
+    { id: "focus", label: "Travail profond" },
+    { id: "research", label: "Recherche" },
+    { id: "comm", label: "Communication" },
+    { id: "meet", label: "Réunions" },
+    { id: "dist", label: "Distraction" }
+  ];
+  var CAT = {}; CATS.forEach(function (c) { CAT[c.id] = c; });
+  var KEY = "whereismytime.fr.v1";
+
+  /* ---------- helpers ---------- */
+  function pad(n) { return (n < 10 ? "0" : "") + n; }
+  function clock(m) { m = ((m % 1440) + 1440) % 1440; return pad(Math.floor(m / 60)) + ":" + pad(m % 60); }
+  function parseClock(s) { var p = String(s).split(":"); return parseInt(p[0], 10) * 60 + parseInt(p[1] || "0", 10); }
+  function dur(m) { var h = Math.floor(m / 60), r = m % 60; return h ? (r ? h + " h " + pad(r) : h + " h") : m + " min"; }
+  function todayKey() { var d = new Date(); return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
+  function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+  function clip(s, n) { s = String(s == null ? "" : s).trim(); return s.length > n ? s.slice(0, n - 1) + "…" : s; }
+  function h(tag, attrs) {
+    var el = document.createElement(tag);
+    if (attrs) Object.keys(attrs).forEach(function (k) {
+      if (k === "text") el.textContent = attrs[k]; else if (k === "class") el.className = attrs[k]; else el.setAttribute(k, attrs[k]);
+    });
+    for (var i = 2; i < arguments.length; i++) { var c = arguments[i]; if (c) el.appendChild(typeof c === "string" ? document.createTextNode(c) : c); }
+    return el;
+  }
+  var $ = function (id) { return document.getElementById(id); };
+
+  /* ---------- state ---------- */
+  var EXAMPLE = [
+    { name: "Réponses aux e-mails", cat: "comm", start: 540, dur: 30, plan: 15 },
+    { name: "Rédaction du rapport", cat: "focus", start: 570, dur: 120, plan: null },
+    { name: "Veille et lectures", cat: "research", start: 690, dur: 45, plan: null },
+    { name: "Réunion d'équipe", cat: "meet", start: 735, dur: 45, plan: 30 },
+    { name: "Réseaux sociaux", cat: "dist", start: 810, dur: 25, plan: null },
+    { name: "Analyse des chiffres", cat: "focus", start: 840, dur: 75, plan: null },
+    { name: "Messages et appels", cat: "comm", start: 915, dur: 50, plan: 20 },
+    { name: "Vidéos en ligne", cat: "dist", start: 965, dur: 20, plan: null },
+    { name: "Préparation de la présentation", cat: "focus", start: 985, dur: 55, plan: 40 }
+  ].map(function (e) { e.id = uid(); return e; });
+
+  var state = { entries: [], example: false };
+  (function load() {
+    var raw = null;
+    try { raw = JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) {}
+    if (raw && raw.date === todayKey() && Array.isArray(raw.entries) && raw.entries.length) {
+      state.entries = raw.entries.filter(function (e) { return e && CAT[e.cat] && isFinite(e.start) && isFinite(e.dur); });
+    }
+    if (!state.entries.length) { state.entries = EXAMPLE.slice(); state.example = true; }
+  })();
+  function save() {
+    if (state.example) return;
+    try { localStorage.setItem(KEY, JSON.stringify({ date: todayKey(), entries: state.entries })); } catch (e) {}
+  }
+  function sorted() { return state.entries.slice().sort(function (a, b) { return a.start - b.start; }); }
+
+  /* ---------- stats ---------- */
+  function stats() {
+    var total = 0, by = {}, longest = 0;
+    CATS.forEach(function (c) { by[c.id] = 0; });
+    state.entries.forEach(function (e) {
+      total += e.dur; by[e.cat] += e.dur;
+      if (e.cat === "focus" && e.dur > longest) longest = e.dur;
+    });
+    return { total: total, by: by, longest: longest };
+  }
+
+  /* ---------- render ---------- */
+  function renderDate() {
+    var d = new Date().toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" });
+    $("date").textContent = state.example ? "Journée d'exemple" : "Aujourd'hui, " + d;
+    $("banner").hidden = !state.example;
+  }
+
+  function renderKpis(s) {
+    $("k-total").textContent = dur(s.total);
+    $("k-focus").textContent = s.longest ? dur(s.longest) : "—";
+    $("k-dist").textContent = (s.total ? Math.round((s.by.dist / s.total) * 100) : 0) + " %";
+  }
+
+  var NS = "http://www.w3.org/2000/svg";
+  function svg(tag, attrs) { var el = document.createElementNS(NS, tag); Object.keys(attrs || {}).forEach(function (k) { el.setAttribute(k, attrs[k]); }); return el; }
+
+  function renderDonut(s) {
+    var d = $("donut"); d.textContent = "";
+    var R = 58, C = 2 * Math.PI * R, offset = 0;
+    var ring = svg("circle", { cx: 80, cy: 80, r: R, fill: "none", "stroke-width": 22 }); ring.style.stroke = "var(--surface-2)"; d.appendChild(ring);
+    if (s.total) {
+      CATS.forEach(function (c) {
+        var v = s.by[c.id]; if (!v) return;
+        var len = (v / s.total) * C, gap = Math.min(2.5, len * 0.2);
+        var seg = svg("circle", { cx: 80, cy: 80, r: R, fill: "none", "stroke-width": 22, transform: "rotate(-90 80 80)",
+          "stroke-dasharray": Math.max(len - gap, 0.5) + " " + (C - Math.max(len - gap, 0.5)), "stroke-dashoffset": -offset });
+        seg.style.stroke = "var(--c-" + c.id + ")"; d.appendChild(seg);
+        offset += len;
+      });
+    }
+    var t1 = svg("text", { x: 80, y: 72, "text-anchor": "middle", "font-size": 9 }); t1.style.fill = "var(--muted)"; t1.textContent = "TOTAL";
+    var t2 = svg("text", { x: 80, y: 91, "text-anchor": "middle", "font-size": 17 }); t2.textContent = s.total ? dur(s.total) : "0 min";
+    d.appendChild(t1); d.appendChild(t2);
+  }
+
+  function renderLegend(s) {
+    var ul = $("legend"); ul.textContent = "";
+    CATS.slice().sort(function (a, b) { return s.by[b.id] - s.by[a.id]; }).forEach(function (c) {
+      var dot = h("span", { "class": "dot" }); dot.style.background = "var(--c-" + c.id + ")";
+      ul.appendChild(h("li", null, dot, h("span", { text: c.label }), h("span", { "class": "t mono", text: dur(s.by[c.id]) }),
+        h("span", { "class": "pct mono", text: (s.total ? Math.round((s.by[c.id] / s.total) * 100) : 0) + " %" })));
+    });
+  }
+
+  function renderFlow() {
+    var box = $("flow"); box.textContent = "";
+    var es = state.entries;
+    var minS = es.length ? Math.min.apply(null, es.map(function (e) { return e.start; })) : 540;
+    var maxE = es.length ? Math.max.apply(null, es.map(function (e) { return e.start + e.dur; })) : 1020;
+    var lo = Math.max(0, Math.min(480, Math.floor(minS / 60) * 60));
+    var hi = Math.min(1440, Math.max(1080, Math.ceil(maxE / 60) * 60));
+    var span = hi - lo;
+    CATS.forEach(function (c) {
+      var track = h("div", { "class": "track" });
+      es.filter(function (e) { return e.cat === c.id; }).forEach(function (e) {
+        var seg = h("div", { "class": "seg", title: e.name + " · " + clock(e.start) + " à " + clock(e.start + e.dur) });
+        seg.style.left = (((e.start - lo) / span) * 100) + "%";
+        seg.style.width = Math.max((e.dur / span) * 100, 1.2) + "%";
+        seg.style.background = "var(--c-" + c.id + ")";
+        track.appendChild(seg);
+      });
+      box.appendChild(h("div", { "class": "flow-row" }, h("span", { text: c.label }), track));
+    });
+    var axis = h("div", { "class": "axis" }, h("span", { text: "" }));
+    var ticks = h("div");
+    var step = Math.ceil((span / 60) / 6) * 60;
+    for (var m = lo; m <= hi; m += step) {
+      var tk = h("span", { text: pad(m / 60) + " h" }); tk.style.left = (((m - lo) / span) * 100) + "%"; ticks.appendChild(tk);
+    }
+    axis.replaceChild(ticks, axis.firstChild);
+    box.appendChild(axis);
+  }
+
+  function renderLog() {
+    var ul = $("log"); ul.textContent = "";
+    var list = sorted();
+    if (!list.length) { ul.appendChild(h("li", null, h("p", { "class": "empty", text: "Aucune activité pour le moment." }))); return; }
+    list.forEach(function (e) {
+      var dot = h("span", { "class": "dot" }); dot.style.background = "var(--c-" + e.cat + ")";
+      var over = e.plan && e.dur > e.plan ? h("span", { "class": "over mono", text: "+" + (e.dur - e.plan) + " min" }) : h("span");
+      var del = h("button", { "class": "del", type: "button", "aria-label": "Supprimer « " + e.name + " »", text: "×" });
+      del.addEventListener("click", function () { removeEntry(e.id); });
+      ul.appendChild(h("li", null, dot,
+        h("div", null, h("span", { "class": "name", text: e.name }), h("span", { "class": "sub", text: CAT[e.cat].label + " · " + clock(e.start) + "–" + clock(e.start + e.dur) + " · " + dur(e.dur) })),
+        over, del));
+    });
+  }
+
+  function renderAll() {
+    var s = stats();
+    renderDate(); renderKpis(s); renderDonut(s); renderLegend(s); renderFlow(); renderLog();
+    $("act-start").value = clock(nextStart());
+  }
+
+  function nextStart() {
+    if (state.example || !state.entries.length) return 540;
+    return Math.min(1439, Math.max.apply(null, state.entries.map(function (e) { return e.start + e.dur; })));
+  }
+
+  /* ---------- actions ---------- */
+  function addEntry(e) {
+    if (state.example) { state.entries = []; state.example = false; clearInsight(); }
+    state.entries.push(e); save(); renderAll();
+  }
+  function removeEntry(id) {
+    state.entries = state.entries.filter(function (e) { return e.id !== id; });
+    if (!state.entries.length) { try { localStorage.removeItem(KEY); } catch (x) {} state.entries = EXAMPLE.slice(); state.example = true; }
+    else save();
+    renderAll();
+  }
+
+  // form
+  CATS.forEach(function (c, i) {
+    var inp = h("input", { type: "radio", name: "cat", id: "cat-" + c.id, value: c.id });
+    if (i === 0) inp.checked = true;
+    var dot = h("span", { "class": "dot" }); dot.style.background = "var(--c-" + c.id + ")";
+    $("cats").appendChild(h("label", { "class": "cat" }, inp, h("span", null, dot, c.label)));
+  });
+  [15, 30, 45, 60, 90, 120].forEach(function (m) {
+    var b = h("button", { "class": "chip", type: "button", text: m + " min" });
+    b.addEventListener("click", function () { $("act-dur").value = m; });
+    $("quick").appendChild(b);
+  });
+  $("form").addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    var name = $("act-name").value.trim(); if (!name) return;
+    var cat = ($("form").querySelector('input[name="cat"]:checked') || {}).value || "focus";
+    var d = parseInt($("act-dur").value, 10), p = parseInt($("act-plan").value, 10);
+    var st = $("act-start").value ? parseClock($("act-start").value) : nextStart();
+    if (!(d > 0)) { $("act-dur").focus(); return; }
+    addEntry({ id: uid(), name: clip(name, 60), cat: cat, start: st, dur: Math.min(d, 600), plan: p > 0 ? p : null });
+    $("act-name").value = ""; $("act-plan").value = ""; $("act-name").focus();
+  });
+
+  var resetTimer = null;
+  $("reset").addEventListener("click", function () {
+    var b = $("reset");
+    if (!resetTimer) {
+      b.textContent = "Confirmer la suppression";
+      resetTimer = setTimeout(function () { resetTimer = null; b.textContent = "Vider la journée"; }, 4000);
+      return;
+    }
+    clearTimeout(resetTimer); resetTimer = null; b.textContent = "Vider la journée";
+    try { localStorage.removeItem(KEY); } catch (x) {}
+    state.entries = EXAMPLE.slice(); state.example = true; clearInsight(); renderAll();
+  });
+
+  /* ---------- analysis ---------- */
+  function clearInsight() {
+    $("insight").textContent = ""; $("insight").appendChild(h("p", { "class": "empty", text: "Découvrez où le temps part vraiment, et quelles activités ont pris plus de temps que prévu." }));
+    $("src").hidden = true;
+  }
+
+  function localAnalysis() {
+    var s = stats(), es = sorted(), surprises = [], tips = [];
+    var pct = function (v) { return s.total ? Math.round((v / s.total) * 100) : 0; };
+    es.filter(function (e) { return e.plan && e.dur >= e.plan * 1.25 && e.dur - e.plan >= 10; })
+      .sort(function (a, b) { return (b.dur - b.plan) - (a.dur - a.plan); }).slice(0, 3)
+      .forEach(function (e) { surprises.push({ title: e.name + " : +" + (e.dur - e.plan) + " min", detail: "Prévu " + dur(e.plan) + ", réellement " + dur(e.dur) + "." }); });
+    if (pct(s.by.dist) >= 12) {
+      surprises.push({ title: "La distraction pèse " + pct(s.by.dist) + " % de la journée", detail: "Cela représente " + dur(s.by.dist) + " passées hors des tâches prévues." });
+      tips.push("Réservez deux créneaux de 10 minutes pour les réseaux et les vidéos, au lieu de les laisser s'insérer entre deux tâches.");
+    }
+    var talk = s.by.comm + s.by.meet;
+    if (pct(talk) >= 30) {
+      surprises.push({ title: "Messages et réunions : " + pct(talk) + " % du temps", detail: "Soit " + dur(talk) + " de communication." });
+      tips.push("Traitez les messages en deux ou trois passages fixes, et demandez un ordre du jour avant d'accepter une réunion.");
+    }
+    var switches = 0; for (var i = 1; i < es.length; i++) if (es[i].cat !== es[i - 1].cat) switches++;
+    if (switches >= 6) {
+      surprises.push({ title: "Vous avez changé d'activité " + switches + " fois", detail: "Chaque changement coûte quelques minutes pour retrouver sa concentration." });
+      tips.push("Regroupez les tâches de même nature : tous les messages d'un coup, puis un long bloc de travail.");
+    }
+    if (s.longest && s.longest < 90) tips.push("Votre plus longue session de concentration dure " + dur(s.longest) + ". Protégez un bloc de 90 minutes, notifications coupées, de préférence le matin.");
+    if (!tips.length) tips.push("Belle répartition. Gardez vos blocs de concentration aux mêmes heures chaque jour pour en faire une habitude.");
+    if (!surprises.length) surprises.push({ title: "Rien d'inattendu aujourd'hui", detail: "Aucune activité ne dépasse nettement la durée prévue." });
+    var summary = "Vous avez suivi " + dur(s.total) + " d'activités" + (s.longest ? ", avec une plus longue concentration de " + dur(s.longest) : "") + ". La distraction représente " + pct(s.by.dist) + " % de la journée.";
+    return { summary: summary, surprises: surprises.slice(0, 3), tips: tips.slice(0, 3) };
+  }
+
+  var samplePromise = null;
+  function getSample() {
+    if (samplePromise) return samplePromise;
+    samplePromise = new Promise(function (resolve) {
+      var done = false, t = setTimeout(function () { if (!done) { done = true; resolve(null); } }, 10000);
+      try {
+        if (!window.claude || !window.claude.use) { clearTimeout(t); done = true; resolve(null); return; }
+        window.claude.use("sample").then(function (s) { if (!done) { done = true; clearTimeout(t); resolve(s || null); } },
+          function () { if (!done) { done = true; clearTimeout(t); resolve(null); } });
+      } catch (e) { clearTimeout(t); done = true; resolve(null); }
+    });
+    return samplePromise;
+  }
+
+  function parseAnalysis(text) {
+    var a = text.indexOf("{"), b = text.lastIndexOf("}");
+    if (a < 0 || b <= a) return null;
+    var o; try { o = JSON.parse(text.slice(a, b + 1)); } catch (e) { return null; }
+    if (!o || typeof o.summary !== "string" || !Array.isArray(o.surprises) || !Array.isArray(o.tips)) return null;
+    return {
+      summary: clip(o.summary, 300),
+      surprises: o.surprises.filter(function (x) { return x && typeof x.title === "string"; }).slice(0, 3).map(function (x) { return { title: clip(x.title, 90), detail: clip(x.detail, 220) }; }),
+      tips: o.tips.filter(function (x) { return typeof x === "string"; }).slice(0, 3).map(function (x) { return clip(x, 240); })
+    };
+  }
+
+  function askClaude(sample) {
+    var lines = sorted().map(function (e) {
+      return "- " + clock(e.start) + "–" + clock(e.start + e.dur) + " | " + e.name + " | " + CAT[e.cat].label + " | " + e.dur + " min" + (e.plan ? " | prévu " + e.plan + " min" : "");
+    }).join("\n");
+    var prompt = "Tu analyses la journée de travail d'une personne pour l'aider à comprendre où part son temps. Écris en français, ton simple et bienveillant, sans jugement.\n" +
+      "Activités de la journée (début–fin | activité | catégorie | durée | durée prévue si connue) :\n" + lines + "\n\n" +
+      "Repère les activités qui ont pris plus de temps que prévu ou plus de temps qu'on ne l'imagine, et propose des conseils concrets pour mieux organiser la journée.\n" +
+      "Réponds uniquement en JSON : {\"summary\": \"2 phrases maximum\", \"surprises\": [{\"title\": \"court\", \"detail\": \"1 phrase avec des chiffres\"}] (3 maximum), \"tips\": [\"conseil concret en 1 phrase\"] (3 maximum)}. Aucun texte en dehors du JSON.";
+    return sample(prompt, { cache: false, modelTier: "quick" }).then(function (r) { return parseAnalysis(r.text || ""); });
+  }
+
+  function showAnalysis(a, source, note) {
+    var box = $("insight"); box.textContent = "";
+    box.appendChild(h("p", { text: a.summary }));
+    a.surprises.forEach(function (x) { box.appendChild(h("div", { "class": "found" }, h("b", { text: x.title }), h("span", { text: x.detail }))); });
+    a.tips.forEach(function (x) { box.appendChild(h("div", { "class": "tip", text: x })); });
+    if (note) box.appendChild(h("p", { "class": "empty", text: note }));
+    $("src").hidden = false; $("src").textContent = source;
+  }
+
+  var busy = false;
+  $("analyze").addEventListener("click", function () {
+    if (busy) return; busy = true;
+    var btn = $("analyze"); btn.disabled = true; btn.textContent = "Analyse en cours…";
+    var box = $("insight"); box.textContent = ""; box.appendChild(h("p", { "class": "pulse", text: "Analyse de votre journée…" }));
+    var note = "";
+    getSample().then(function (sample) {
+      if (!sample) { note = "Claude n'est pas disponible dans cette version : voici une analyse calculée dans la page."; return null; }
+      return askClaude(sample).then(function (a) {
+        if (!a) note = "La réponse de Claude n'a pas pu être lue : voici une analyse calculée dans la page.";
+        return a;
+      }, function (err) {
+        note = err && err.code === "not_granted" ? "L'accès à Claude a été refusé : voici une analyse calculée dans la page." : "Claude est momentanément indisponible : voici une analyse calculée dans la page.";
+        return null;
+      });
+    }).then(function (a) {
+      if (a) showAnalysis(a, "Par Claude", "");
+      else showAnalysis(localAnalysis(), "Analyse locale", note);
+    }).then(function () { busy = false; btn.disabled = false; btn.textContent = "Analyser à nouveau"; });
+  });
+
+  renderAll();
+})();
+</script>
+
+</body></html>
